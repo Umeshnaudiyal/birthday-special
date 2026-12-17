@@ -1,0 +1,6 @@
+{
+  "name": "Keepsake Birthday Surprise",
+  "description": "An interactive 3D personalized digital birthday gift featuring a passcode portrait lock, vintage Polaroid camera gallery, wax-sealed birthday letter, playable retro mixtape, and candle wish celebration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

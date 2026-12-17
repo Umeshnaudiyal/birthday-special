@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #FFF4F7;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft cherry blossom & blush washi tape pattern */
+.bg-washi-gingham {
+  background-color: #FFB3C6;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.48) 50%, transparent 50%),
+    linear-gradient(rgba(255, 107, 157, 0.25) 50%, transparent 50%);
+  background-size: 10px 10px;
+}
+
+/* Sakura rose-gold ribbon gradient */
+.bg-aurora-ribbon {
+  background: linear-gradient(90deg, #FF6B9D 0%, #FFB3C6 50%, #F7B267 100%);
+}
+
+/* Gentle shake animation on wrong passcode */
+@keyframes keypad-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-keypad-shake {
+  animation: keypad-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Flowing animated timeline arrow along SVG path */
+@keyframes timeline-arrow-flow {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-arrow-flow {
+  animation: timeline-arrow-flow 1.4s linear infinite;
+}
+
+@keyframes popup-scale-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes backdrop-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-popup-scale {
+  animation: popup-scale-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-fade {
+  animation: backdrop-fade-in 0.24s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-keypad-shake,
+  .animate-arrow-flow,
+  .animate-popup-scale,
+  .animate-backdrop-fade {
+    animation: none;
+  }
+}
