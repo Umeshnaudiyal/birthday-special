@@ -25,7 +25,7 @@ import {
 } from './types/gift';
 import { audioEngine } from './utils/audioEngine';
 
-const STORAGE_KEY = 'keepsake_birthday_gift_v6_timeline';
+const STORAGE_KEY = 'keepsake_birthday_gift_v7_timeline';
 
 function loadInitialGiftConfig(): GiftConfig {
   try {

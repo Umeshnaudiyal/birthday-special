@@ -288,6 +288,13 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
       customImageUrl: '/memories/mem-15.jpg',
     },
     {
+      id: 'mem-15b',
+      title: 'Mirror Kiss',
+      dateLabel: 'Special Moment',
+      caption: 'A sweet mirror kiss captured in our favorite cozy corner.',
+      customImageUrl: '/memories/mem-15b.jpg',
+    },
+    {
       id: 'mem-16',
       title: 'Under the Yellow Blooms',
       dateLabel: 'Chapter 16',
