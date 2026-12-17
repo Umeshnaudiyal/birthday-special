@@ -190,6 +190,13 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
       customImageUrl: '/memories/mem-01.jpg',
     },
     {
+      id: 'mem-01b',
+      title: 'Puppy Love in the Hills',
+      dateLabel: 'Sweet Pause',
+      caption: 'Holding a tiny mountain pup with the brightest smile.',
+      customImageUrl: '/memories/mem-01b.jpg',
+    },
+    {
       id: 'mem-02',
       title: 'Quiet Afternoon',
       dateLabel: 'Chapter 02',
@@ -286,6 +293,13 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
       dateLabel: 'Chapter 15',
       caption: 'Even a traffic camera couldn’t resist capturing us riding together.',
       customImageUrl: '/memories/mem-15.jpg',
+    },
+    {
+      id: 'mem-15a',
+      title: 'Golden Night Together',
+      dateLabel: 'Special Evening',
+      caption: 'Dressed up, smiling at each other under the sunflower lights.',
+      customImageUrl: '/memories/mem-15a.jpg',
     },
     {
       id: 'mem-15b',

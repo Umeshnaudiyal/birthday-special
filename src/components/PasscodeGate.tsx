@@ -82,7 +82,7 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({
             <Heart className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF5C97] fill-[#FF5C97] shrink-0" aria-hidden="true" />
             <span>{config.recipientName} tere liye meri trf se</span>
             <span aria-hidden="true" className="text-[#E08CA8]">·</span>
-            <span className="text-[#7A3B52]">From {config.senderName}</span>
+            <span className="text-[#7A3B52]">{config.senderName}</span>
           </div>
           <h1 className="font-display italic font-bold text-3xl sm:text-5xl text-[#4A192C] leading-[1.06] mt-2 sm:mt-3 text-balance drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]">
             {config.headline}
@@ -109,14 +109,14 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({
             <span>Unlock Surprise ♡</span>
           </button>
 
-          <button
+          {/* <button
             type="button"
             onClick={onOpenCustomize}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 backdrop-blur-md border border-[#F7B8CC]/60 text-xs font-semibold text-[#B8255F] cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Personalize this gift</span>
-          </button>
+          </button> */}
         </div>
 
         {/* Desktop Footer */}
@@ -145,11 +145,10 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({
 
       {/* Right side on Desktop / Glassmorphic Modal Pad on Mobile */}
       <aside
-        className={`${
-          mobilePadOpen
-            ? 'fixed inset-x-4 bottom-4 top-auto z-30 flex animate-popup-scale rounded-3xl'
-            : 'hidden'
-        } lg:static lg:z-auto lg:flex pointer-events-auto relative lg:w-[440px] xl:w-[480px] shrink-0 items-center justify-center px-5 py-6 sm:p-8 lg:pl-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-white/60 backdrop-blur-2xl border border-white/75 lg:border-y-0 lg:border-r-0 lg:border-l lg:border-[#F7B8CC]/65 lg:rounded-none shadow-[0_24px_64px_rgba(184,37,95,0.28)] lg:shadow-[0_20px_50px_rgba(255,107,157,0.16)]`}
+        className={`${mobilePadOpen
+          ? 'fixed inset-x-4 bottom-4 top-auto z-30 flex animate-popup-scale rounded-3xl'
+          : 'hidden'
+          } lg:static lg:z-auto lg:flex pointer-events-auto relative lg:w-[440px] xl:w-[480px] shrink-0 items-center justify-center px-5 py-6 sm:p-8 lg:pl-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-white/60 backdrop-blur-2xl border border-white/75 lg:border-y-0 lg:border-r-0 lg:border-l lg:border-[#F7B8CC]/65 lg:rounded-none shadow-[0_24px_64px_rgba(184,37,95,0.28)] lg:shadow-[0_20px_50px_rgba(255,107,157,0.16)]`}
       >
         {/* Sakura rose-gold top hairline accent */}
         <div className="absolute top-0 inset-x-0 h-[3px] bg-aurora-ribbon rounded-t-3xl lg:rounded-none" aria-hidden="true" />
@@ -186,11 +185,10 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`h-11 sm:h-12 rounded-xl border-2 flex items-center justify-center font-mono-tabular text-lg sm:text-xl font-semibold transition-transform duration-150 ${
-                    filled
-                      ? 'bg-[#FFE8F0] border-[#FF5C97] text-[#B8255F] scale-[1.03] shadow-[0_0_16px_rgba(255,92,151,0.22)]'
-                      : 'bg-white/90 border-[#F4C2D3] text-transparent'
-                  }`}
+                  className={`h-11 sm:h-12 rounded-xl border-2 flex items-center justify-center font-mono-tabular text-lg sm:text-xl font-semibold transition-transform duration-150 ${filled
+                    ? 'bg-[#FFE8F0] border-[#FF5C97] text-[#B8255F] scale-[1.03] shadow-[0_0_16px_rgba(255,92,151,0.22)]'
+                    : 'bg-white/90 border-[#F4C2D3] text-transparent'
+                    }`}
                 >
                   {filled ? entered[idx] : '•'}
                 </div>

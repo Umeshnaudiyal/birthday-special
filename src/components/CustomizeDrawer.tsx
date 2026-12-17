@@ -65,14 +65,14 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
         <div className="h-[3px] w-full bg-aurora-ribbon shrink-0" aria-hidden="true" />
 
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#F7D6E0]">
-          <div>
+          {/* <div>
             <h2 className="font-display italic font-bold text-3xl text-[#4A192C]">
               Personalize Your Gift
             </h2>
             <p className="text-xs text-[#7A3B52] mt-0.5">
               Customize names, passcode, portrait medallion photo, and birthday note.
             </p>
-          </div>
+          </div> */}
           <button
             type="button"
             onClick={onClose}
@@ -127,7 +127,7 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
                 value={draft.passcodeHint}
                 onChange={(e) => setDraft({ ...draft, passcodeHint: e.target.value })}
                 className="mt-1.5 w-full rounded-lg border border-[#F2C2D4] bg-white px-3.5 py-2.5 text-sm text-[#4A192C] focus:outline-none focus:border-[#FF5C97]"
-                placeholder="The month we actually meet"
+                placeholder="The month and year we actually meet "
               />
             </label>
           </div>

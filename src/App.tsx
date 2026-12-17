@@ -25,7 +25,7 @@ import {
 } from './types/gift';
 import { audioEngine } from './utils/audioEngine';
 
-const STORAGE_KEY = 'keepsake_birthday_gift_v7_timeline';
+const STORAGE_KEY = 'keepsake_birthday_gift_v8_timeline';
 
 function loadInitialGiftConfig(): GiftConfig {
   try {
@@ -307,7 +307,7 @@ export default function App() {
       {stage === 'passcode' && (
         <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
           <img
-            src="/home-bg.jpg"
+            src="/JoyfulGardenEmbrace.png"
             alt=""
             className="w-full h-full object-cover object-center"
           />
@@ -476,11 +476,10 @@ export default function App() {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-              isMusicPlaying
-                ? 'bg-[#FF5C97] text-white hover:bg-[#E64980]'
-                : 'bg-[#FFE8F0] text-[#B8255F] hover:bg-[#FFD6E5]'
-            }`}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${isMusicPlaying
+              ? 'bg-[#FF5C97] text-white hover:bg-[#E64980]'
+              : 'bg-[#FFE8F0] text-[#B8255F] hover:bg-[#FFD6E5]'
+              }`}
             aria-label={isMusicPlaying ? 'Stop song' : 'Play song'}
             title={isMusicPlaying ? 'Stop song' : 'Play song'}
           >
