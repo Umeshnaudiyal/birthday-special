@@ -6,7 +6,4 @@ coverage/
 *.log
 .env*
 !.env.example
-public/home-bg.jpg
-public/main-portrait.jpg
-public/memories/
-public/music/
+
