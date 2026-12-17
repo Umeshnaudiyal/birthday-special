@@ -19,6 +19,8 @@ import { createMemoryDataUrl } from '../utils/proceduralArt';
 interface MemoriesViewProps {
   config: GiftConfig;
   isMuted?: boolean;
+  isMemoryTunePlaying?: boolean;
+  onToggleMemoryTune?: () => void;
   onAddMemory: (memory: PhotoMemory) => void;
   onBackToBoxes: () => void;
   onNextSection: () => void;
@@ -121,31 +123,34 @@ const AnimatedTimelineArrow: React.FC<{
 export const MemoriesView: React.FC<MemoriesViewProps> = ({
   config,
   isMuted = false,
+  isMemoryTunePlaying,
+  onToggleMemoryTune,
   onAddMemory,
   onBackToBoxes,
   onNextSection,
 }) => {
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [lightboxMem, setLightboxMem] = useState<PhotoMemory | null>(null);
-  const [songPlaying, setSongPlaying] = useState(false);
+  const [localSongPlaying, setLocalSongPlaying] = useState(() => audioEngine.isMemoryAudioPlaying());
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Auto-play "Finally We Met" soundtrack when entering the Memories timeline (pauses any playlist song)
-  useEffect(() => {
-    const cleanup = audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', setSongPlaying);
-    return () => {
-      cleanup();
-      setSongPlaying(false);
-    };
-  }, []);
+  const songPlaying = isMemoryTunePlaying ?? localSongPlaying;
 
   useEffect(() => {
     audioEngine.setMuted(isMuted);
   }, [isMuted]);
 
   const toggleBackgroundSong = () => {
-    const next = audioEngine.toggleMemoryAudio();
-    setSongPlaying(next);
+    if (onToggleMemoryTune) {
+      onToggleMemoryTune();
+      return;
+    }
+    if (!audioEngine.isMemoryAudioPlaying()) {
+      audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', setLocalSongPlaying);
+    } else {
+      const next = audioEngine.toggleMemoryAudio();
+      setLocalSongPlaying(next);
+    }
   };
 
   const memories = config.memories;
@@ -345,7 +350,9 @@ export const MemoriesView: React.FC<MemoriesViewProps> = ({
                               <img
                                 src={imgSrc}
                                 alt={mem.title}
-                                loading="lazy"
+                                loading={idx < 3 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                fetchPriority={idx < 2 ? 'high' : 'low'}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                               />
                             ) : (

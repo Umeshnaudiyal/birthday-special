@@ -25,7 +25,7 @@ import {
 } from './types/gift';
 import { audioEngine } from './utils/audioEngine';
 
-const STORAGE_KEY = 'keepsake_birthday_gift_v8_timeline';
+const STORAGE_KEY = 'keepsake_birthday_gift_v10_timeline';
 
 function loadInitialGiftConfig(): GiftConfig {
   try {
@@ -65,9 +65,11 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [trackIndex, setTrackIndex] = useState(0);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isMemoryTunePlaying, setIsMemoryTunePlaying] = useState(false);
   const [trackElapsed, setTrackElapsed] = useState(0);
   const [trackDuration, setTrackDuration] = useState(MIXTAPE_TRACKS[0].durationSec);
   const [volume, setVolume] = useState(audioEngine.getVolume());
+  const userStoppedAudioRef = useRef(false);
 
   const openedBoxIds = useMemo(() => Object.keys(boxAssignments).map(Number), [boxAssignments]);
 
@@ -98,8 +100,13 @@ export default function App() {
         setIsMusicPlaying(false);
         stageRef.current?.setMusicPlaying(false);
         audioEngine.playShutterClick();
+        if (!userStoppedAudioRef.current && !audioEngine.isMemoryAudioPlaying()) {
+          audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', setIsMemoryTunePlaying);
+        }
         goToStage('memories', true);
       } else if (key === 'playlist') {
+        userStoppedAudioRef.current = false;
+        setIsMemoryTunePlaying(false);
         audioEngine.playUnlockChime();
         goToStage('playlist', true);
         audioEngine.playTrack(trackIndex);
@@ -199,6 +206,44 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stageResetKey]);
 
+  // Auto-start "Finally We Met" from the very beginning (with first-gesture fallback for browser autoplay rules)
+  useEffect(() => {
+    audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', (playing) => {
+      setIsMemoryTunePlaying(playing);
+    });
+
+    const resumeOnFirstGesture = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-global-music-control]')) {
+        return;
+      }
+      if (userStoppedAudioRef.current || audioEngine.isMemoryAudioPlaying()) {
+        window.removeEventListener('click', resumeOnFirstGesture, true);
+        window.removeEventListener('touchend', resumeOnFirstGesture, true);
+        window.removeEventListener('keydown', resumeOnFirstGesture, true);
+        return;
+      }
+      audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', (playing) => {
+        setIsMemoryTunePlaying(playing);
+        if (playing) {
+          window.removeEventListener('click', resumeOnFirstGesture, true);
+          window.removeEventListener('touchend', resumeOnFirstGesture, true);
+          window.removeEventListener('keydown', resumeOnFirstGesture, true);
+        }
+      });
+    };
+
+    window.addEventListener('click', resumeOnFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchend', resumeOnFirstGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', resumeOnFirstGesture, { capture: true, passive: true });
+
+    return () => {
+      window.removeEventListener('click', resumeOnFirstGesture, true);
+      window.removeEventListener('touchend', resumeOnFirstGesture, true);
+      window.removeEventListener('keydown', resumeOnFirstGesture, true);
+    };
+  }, []);
+
   // Sync Web Audio progress updates, auto-advance track, & 3D spinning vinyl LP
   useEffect(() => {
     audioEngine.setProgressListener((elapsed, duration, playing) => {
@@ -231,6 +276,9 @@ export default function App() {
   const handleUnlock = () => {
     setBoxAssignments({});
     stageRef.current?.setOpenedBoxIds([]);
+    if (!userStoppedAudioRef.current && !audioEngine.isMemoryAudioPlaying()) {
+      audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', setIsMemoryTunePlaying);
+    }
     goToStage('boxes', true);
   };
 
@@ -259,10 +307,57 @@ export default function App() {
   const handleTogglePlay = () => {
     const playing = audioEngine.toggleTrack(trackIndex);
     setIsMusicPlaying(playing);
+    if (playing) {
+      setIsMemoryTunePlaying(false);
+      userStoppedAudioRef.current = false;
+    } else {
+      userStoppedAudioRef.current = true;
+    }
     stageRef.current?.setMusicPlaying(playing);
   };
 
+  const handleToggleMemoryTune = () => {
+    if (!audioEngine.isMemoryAudioPlaying()) {
+      userStoppedAudioRef.current = false;
+      setIsMusicPlaying(false);
+      stageRef.current?.setMusicPlaying(false);
+      audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', setIsMemoryTunePlaying);
+    } else {
+      const next = audioEngine.toggleMemoryAudio();
+      setIsMemoryTunePlaying(next);
+      userStoppedAudioRef.current = !next;
+    }
+  };
+
+  const anySongPlaying = isMusicPlaying || isMemoryTunePlaying;
+
+  const handleGlobalStopOrPlay = () => {
+    if (isMusicPlaying) {
+      audioEngine.pauseTrack();
+      setIsMusicPlaying(false);
+      stageRef.current?.setMusicPlaying(false);
+      userStoppedAudioRef.current = true;
+      return;
+    }
+    if (isMemoryTunePlaying) {
+      audioEngine.toggleMemoryAudio();
+      setIsMemoryTunePlaying(false);
+      userStoppedAudioRef.current = true;
+      return;
+    }
+    userStoppedAudioRef.current = false;
+    if (stage === 'playlist') {
+      const playing = audioEngine.toggleTrack(trackIndex);
+      setIsMusicPlaying(playing);
+      stageRef.current?.setMusicPlaying(playing);
+    } else {
+      audioEngine.startMemoryAudio('/memories/finally-we-met.m4a', setIsMemoryTunePlaying);
+    }
+  };
+
   const handleSelectTrack = (idx: number) => {
+    userStoppedAudioRef.current = false;
+    setIsMemoryTunePlaying(false);
     setTrackIndex(idx);
     audioEngine.playTrack(idx);
     setIsMusicPlaying(true);
@@ -307,8 +402,10 @@ export default function App() {
       {stage === 'passcode' && (
         <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
           <img
-            src="/JoyfulGardenEmbrace.png"
+            src="/JoyfulGardenEmbrace.jpg"
             alt=""
+            decoding="async"
+            fetchPriority="high"
             className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-[#FFF2F6]/20 via-transparent to-[#FFF5F8]/20" />
@@ -373,6 +470,8 @@ export default function App() {
         <MemoriesView
           config={config}
           isMuted={isMuted}
+          isMemoryTunePlaying={isMemoryTunePlaying}
+          onToggleMemoryTune={handleToggleMemoryTune}
           onAddMemory={handleAddMemory}
           onBackToBoxes={returnToBoxesHub}
           onNextSection={returnToBoxesHub}
@@ -463,40 +562,43 @@ export default function App() {
         />
       )}
 
-      {/* Floating Global Music Stop / Play Button (visible across stages) */}
-      {stage !== 'passcode' && stage !== 'memories' && (
-        <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 mb-[env(safe-area-inset-bottom)] flex items-center gap-1.5 sm:gap-2 pl-2.5 sm:pl-3 pr-1.5 sm:pr-2 py-1.5 rounded-full bg-white/92 backdrop-blur-md border border-[#F7B8CC] shadow-[0_8px_24px_rgba(184,37,95,0.2)]">
-          <Music
-            className={`w-3.5 h-3.5 text-[#FF5C97] shrink-0 ${isMusicPlaying ? 'animate-pulse' : ''}`}
-            aria-hidden="true"
-          />
-          <span className="text-[11px] sm:text-xs font-semibold text-[#4A192C] max-w-[100px] sm:max-w-[140px] truncate">
-            {MIXTAPE_TRACKS[trackIndex]?.title || 'Playlist'}
-          </span>
-          <button
-            type="button"
-            onClick={handleTogglePlay}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${isMusicPlaying
-              ? 'bg-[#FF5C97] text-white hover:bg-[#E64980]'
-              : 'bg-[#FFE8F0] text-[#B8255F] hover:bg-[#FFD6E5]'
-              }`}
-            aria-label={isMusicPlaying ? 'Stop song' : 'Play song'}
-            title={isMusicPlaying ? 'Stop song' : 'Play song'}
-          >
-            {isMusicPlaying ? (
-              <>
-                <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
-                <span>Stop</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
-                <span>Play</span>
-              </>
-            )}
-          </button>
-        </div>
-      )}
+      {/* Floating Global Music Stop / Play Button (visible across ALL screens) */}
+      <div
+        data-global-music-control="true"
+        className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 mb-[env(safe-area-inset-bottom)] flex items-center gap-1.5 sm:gap-2 pl-2.5 sm:pl-3 pr-1.5 sm:pr-2 py-1.5 rounded-full bg-white/92 backdrop-blur-md border border-[#F7B8CC] shadow-[0_8px_24px_rgba(184,37,95,0.2)]"
+      >
+        <Music
+          className={`w-3.5 h-3.5 text-[#FF5C97] shrink-0 ${anySongPlaying ? 'animate-pulse' : ''}`}
+          aria-hidden="true"
+        />
+        <span className="text-[11px] sm:text-xs font-semibold text-[#4A192C] max-w-[110px] sm:max-w-[150px] truncate">
+          {isMusicPlaying
+            ? MIXTAPE_TRACKS[trackIndex]?.title || 'Playlist'
+            : 'Finally We Met'}
+        </span>
+        <button
+          type="button"
+          onClick={handleGlobalStopOrPlay}
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${anySongPlaying
+            ? 'bg-[#FF5C97] text-white hover:bg-[#E64980]'
+            : 'bg-[#FFE8F0] text-[#B8255F] hover:bg-[#FFD6E5]'
+            }`}
+          aria-label={anySongPlaying ? 'Stop song' : 'Play song'}
+          title={anySongPlaying ? 'Stop song' : 'Play song'}
+        >
+          {anySongPlaying ? (
+            <>
+              <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+              <span>Stop</span>
+            </>
+          ) : (
+            <>
+              <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+              <span>Play</span>
+            </>
+          )}
+        </button>
+      </div>
 
       {/* Personalize Gift Drawer */}
       {customizeOpen && (

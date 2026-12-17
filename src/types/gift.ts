@@ -211,6 +211,13 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
       customImageUrl: '/memories/mem-03.jpg',
     },
     {
+      id: 'mem-03b',
+      title: 'Evening Glow & Smiles',
+      dateLabel: 'Sweet Moment',
+      caption: 'Your brightest smile lighting up the night, looking as lovely as ever.',
+      customImageUrl: '/memories/mem-03b.jpg',
+    },
+    {
       id: 'mem-04',
       title: 'Holi Colors With You',
       dateLabel: 'Chapter 04',
@@ -244,6 +251,13 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
       dateLabel: 'Chapter 08',
       caption: 'On the train doorway, your hand in mine — my safest place.',
       customImageUrl: '/memories/mem-08.jpg',
+    },
+    {
+      id: 'mem-08b',
+      title: 'Under the Green Canopy',
+      dateLabel: 'Sweet Moment',
+      caption: 'Standing close under the trees, smiling at each other without a care.',
+      customImageUrl: '/memories/mem-08b.jpg',
     },
     {
       id: 'mem-09',

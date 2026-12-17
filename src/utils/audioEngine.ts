@@ -371,9 +371,23 @@ class BirthdayAudioEngine {
   public startMemoryAudio(url: string, onPlayState?: (playing: boolean) => void): () => void {
     // Always stop any active playlist track so two songs never overlap
     this.pauseTrack();
+    if (this.memoryAudio && this.memoryAudio.src.endsWith(url)) {
+      this.memoryAudio.volume = this.volume;
+      this.memoryAudio.muted = this.muted;
+      if (!this.memoryAudio.paused) {
+        onPlayState?.(true);
+        return () => {};
+      }
+      this.memoryAudio
+        .play()
+        .then(() => onPlayState?.(true))
+        .catch(() => onPlayState?.(false));
+      return () => {};
+    }
     this.stopMemoryAudio();
 
     const audio = new Audio(url);
+    audio.preload = 'auto';
     audio.loop = true;
     audio.volume = this.volume;
     audio.muted = this.muted;
@@ -389,6 +403,10 @@ class BirthdayAudioEngine {
         this.stopMemoryAudio();
       }
     };
+  }
+
+  public isMemoryAudioPlaying(): boolean {
+    return Boolean(this.memoryAudio && !this.memoryAudio.paused);
   }
 
   public toggleMemoryAudio(): boolean {
